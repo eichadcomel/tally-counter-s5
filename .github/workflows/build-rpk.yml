@@ -1,4 +1,4 @@
-name: Build Tally Counter App (.rpk for Xiaomi Watch S5)
+name: Build Tally Counter App (.release.rpk for Xiaomi Watch S5)
 
 on:
   push:
@@ -17,21 +17,29 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Fix path & Build .rpk
+      - name: Generate Release Cert & Build .release.rpk
         run: |
           if [ -f src/src/app.ux ] && [ ! -f src/app.ux ]; then
             cp src/src/app.ux src/app.ux
           fi
+          # Bump versionCode so Watch S5 clears old debug cache
+          sed -i 's/"versionCode": 1/"versionCode": 2/' src/manifest.json
+          sed -i 's/"versionName": "1.0.0"/"versionName": "1.0.1"/' src/manifest.json
+
+          # Generate proper release signing keys (openssl)
+          mkdir -p sign/release
+          openssl req -newkey rsa:2048 -nodes -keyout sign/release/private.pem -x509 -days 3650 -out sign/release/certificate.pem -subj "/CN=eichad.tallycounter"
+
           npm install
-          npx aiot build
+          npx aiot release
           mkdir -p dist_out
           find . -name "*.rpk" -not -path "./node_modules/*" -exec cp {} dist_out/ \;
           echo "=== Files in dist_out ==="
           ls -lh dist_out/
 
-      - name: Upload Tally Counter .rpk
+      - name: Upload Tally Counter Release .rpk
         uses: actions/upload-artifact@v4
         with:
-          name: Tally_Counter_WatchS5_RPK
+          name: Tally_Counter_WatchS5_RELEASE_RPK
           path: dist_out/*.rpk
           if-no-files-found: error
