@@ -22,12 +22,15 @@ jobs:
           npm install
           npx aiot build
           mkdir -p dist_out
-          cp dist/*.rpk dist_out/ || true
-          echo "=== Built RPK files ==="
+          echo "=== Searching for generated .rpk files ==="
+          find . -maxdepth 4 -not -path "./node_modules/*" -not -path "./.git/*"
+          find . -name "*.rpk" -not -path "./node_modules/*" -exec cp {} dist_out/ \;
+          echo "=== Files in dist_out ==="
           ls -lh dist_out/
 
       - name: Upload Tally Counter .rpk
         uses: actions/upload-artifact@v4
         with:
           name: Tally_Counter_WatchS5_RPK
-          path: dist_out/
+          path: dist_out/*.rpk
+          if-no-files-found: error
