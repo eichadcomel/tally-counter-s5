@@ -1,0 +1,33 @@
+name: Build Tally Counter App (.rpk for Xiaomi Watch S5)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-rpk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Install aiot-toolkit & Build .rpk
+        run: |
+          npm install
+          npx aiot build
+          mkdir -p dist_out
+          cp dist/*.rpk dist_out/ || true
+          echo "=== Built RPK files ==="
+          ls -lh dist_out/
+
+      - name: Upload Tally Counter .rpk
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tally_Counter_WatchS5_RPK
+          path: dist_out/
