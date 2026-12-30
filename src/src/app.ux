@@ -1,0 +1,10 @@
+<script>
+export default {
+  onCreate() {
+    console.info("Tally Counter started");
+  },
+  onDestroy() {
+    console.info("Tally Counter destroyed");
+  }
+};
+</script>
