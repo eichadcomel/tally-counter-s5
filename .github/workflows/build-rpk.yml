@@ -15,15 +15,16 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "18"
+          node-version: "20"
 
-      - name: Install aiot-toolkit & Build .rpk
+      - name: Fix path & Build .rpk
         run: |
+          if [ -f src/src/app.ux ] && [ ! -f src/app.ux ]; then
+            cp src/src/app.ux src/app.ux
+          fi
           npm install
           npx aiot build
           mkdir -p dist_out
-          echo "=== Searching for generated .rpk files ==="
-          find . -maxdepth 4 -not -path "./node_modules/*" -not -path "./.git/*"
           find . -name "*.rpk" -not -path "./node_modules/*" -exec cp {} dist_out/ \;
           echo "=== Files in dist_out ==="
           ls -lh dist_out/
